@@ -135,6 +135,10 @@ export class Game {
         this.sound.playClick();
         this.resume();
       },
+      onPause: () => {
+        this.sound.playClick();
+        this.handleAction('pause');
+      },
       onRestart: () => {
         this.sound.playClick();
         if (this.state !== 'menu') this.restartLevel();
@@ -206,6 +210,7 @@ export class Game {
     if (this.state !== 'playing') return;
     this.state = 'paused';
     this.sound.setSliding(false);
+    this.input.clearVirtual();
     this.hud.showPause(this.currentLevelId, this.levelDef.name, this.elapsed, this.deaths);
   }
 
@@ -226,6 +231,7 @@ export class Game {
     this.loadLevel(levelId, true);
     this.currentLevelId = levelId;
     this.input.clearJump();
+    this.input.clearVirtual();
     this.state = 'playing';
     this.hud.resetHudCache();
     this.hud.setMuted(this.sound.muted);
@@ -742,6 +748,7 @@ export class Game {
     };
     this.state = 'victory';
     this.sound.setSliding(false);
+    this.input.clearVirtual();
     this.sound.playWin();
     this.addShake(4.5, 0.18);
 

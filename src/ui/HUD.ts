@@ -25,6 +25,7 @@ export interface HudCallbacks {
   onPlay: () => void;
   onSelectLevel: (level: number) => void;
   onResume: () => void;
+  onPause: () => void;
   onRestart: () => void;
   onHudRestart: () => void;
   onLevelSelect: () => void;
@@ -55,6 +56,8 @@ const LOCK_SVG = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect
 const SKULL_SVG = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c-4.5 0-7.6 3.1-7.6 7.3 0 2.4 1 4.1 2.7 5.3v2.6c0 1 .8 1.8 1.8 1.8h1v-1.8h1.7v1.8h1.1v-1.8h1.7v1.8h1c1 0 1.8-.8 1.8-1.8v-2.6c1.7-1.2 2.7-2.9 2.7-5.3 0-4.2-3.1-7.3-7.9-7.3z" fill="currentColor"/><circle cx="9" cy="10.8" r="1.9" fill="#fff"/><circle cx="15" cy="10.8" r="1.9" fill="#fff"/></svg>`;
 
 const RESTART_SVG = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19.4 4.8v4.7h-4.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const PAUSE_SVG = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.2" y="5" width="4.2" height="14" rx="1.3" fill="currentColor"/><rect x="13.6" y="5" width="4.2" height="14" rx="1.3" fill="currentColor"/></svg>`;
 
 function starSvg(on: boolean): string {
   return `<svg class="star ${on ? 'is-on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.95 6.05 6.65.92-4.85 4.66 1.2 6.6L12 17.5l-5.95 3.13 1.2-6.6L2.4 9.37l6.65-.92z" fill="currentColor"/></svg>`;
@@ -128,6 +131,9 @@ export class HUD {
         </div>
         <div class="hud-right">
           <span class="hud-deaths" title="Deaths in this run">${SKULL_SVG}<b id="hud-deaths">0</b></span>
+          <button class="hud-btn" type="button" data-action="pause" aria-label="Pause game" title="Pause (P)">
+            ${PAUSE_SVG}<span class="hud-btn-label">PAUSE</span>
+          </button>
           <button class="hud-btn mute-btn" type="button" data-action="mute" aria-label="Toggle sound" aria-pressed="false" title="Mute (M)">
             ${SPEAKER_SVG}<span class="hud-btn-label" data-mute-label>SOUND</span>
           </button>
@@ -143,6 +149,17 @@ export class HUD {
         <span>${key('S')} / ${key('↓')} slide</span>
         <span>${key('R')} reset</span>
         <span>${key('P')} pause</span>
+      </div>
+
+      <div class="touch-controls" id="touch-controls">
+        <div class="touch-pad touch-pad-move">
+          <button class="touch-btn" type="button" data-touch="left" aria-label="Move left">◀</button>
+          <button class="touch-btn" type="button" data-touch="right" aria-label="Move right">▶</button>
+        </div>
+        <div class="touch-pad touch-pad-action">
+          <button class="touch-btn touch-slide" type="button" data-touch="down" aria-label="Slide">SLIDE</button>
+          <button class="touch-btn touch-jump" type="button" data-touch="jump" aria-label="Jump">JUMP</button>
+        </div>
       </div>
 
       <div class="screen-overlay title-overlay" id="title-overlay" hidden></div>
@@ -169,6 +186,7 @@ export class HUD {
   /* ----------------------------- Screens ----------------------------- */
 
   showTitle(save: SaveStore): void {
+    this.root.classList.remove('is-playing');
     this.titleOverlay.innerHTML = this.titleMarkup(save);
     this.titleOverlay.hidden = false;
     this.pauseOverlay.hidden = true;
@@ -246,10 +264,12 @@ export class HUD {
           <span><b>WALL-JUMP</b> jump while clinging</span>
           <span><b>PAUSE</b> ${key('P')} / ${key('Esc')}</span>
         </footer>
+        <div class="mobile-controls-note">On phone: ◀ ▶ move · JUMP jumps (hold for height) · SLIDE slides · ❚❚ pauses</div>
       </div>`;
   }
 
   showPlaying(): void {
+    this.root.classList.add('is-playing');
     this.titleOverlay.hidden = true;
     this.pauseOverlay.hidden = true;
     this.victoryOverlay.hidden = true;
@@ -259,6 +279,7 @@ export class HUD {
   }
 
   showPause(levelId: number, levelName: string, time: number, deaths: number): void {
+    this.root.classList.remove('is-playing');
     this.pauseSub.textContent = `Level ${String(levelId).padStart(2, '0')} · ${levelName} · ${formatTime(time)} · ${deaths} ${deaths === 1 ? 'death' : 'deaths'}`;
     this.pauseOverlay.hidden = false;
     this.controlsHint.hidden = true;
@@ -267,12 +288,14 @@ export class HUD {
   }
 
   hidePause(): void {
+    this.root.classList.add('is-playing');
     this.pauseOverlay.hidden = true;
     this.controlsHint.hidden = false;
     this.blurActive();
   }
 
   showVictory(summary: VictorySummary, save: SaveStore, hasNext: boolean): void {
+    this.root.classList.remove('is-playing');
     this.victoryOverlay.innerHTML = this.victoryMarkup(summary, save, hasNext);
     this.victoryOverlay.hidden = false;
     this.titleOverlay.hidden = true;
@@ -403,6 +426,9 @@ export class HUD {
       }
       case 'resume':
         this.callbacks.onResume();
+        break;
+      case 'pause':
+        this.callbacks.onPause();
         break;
       case 'restart':
         this.callbacks.onRestart();

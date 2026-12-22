@@ -25,6 +25,49 @@ const input = new Input((action) => game.handleAction(action));
 game = new Game(canvas, hudRoot, input, sound, store);
 input.attach();
 
+/* ----------------------------- Touch controls ----------------------------- */
+
+const touchCapable =
+  (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+  (navigator.maxTouchPoints ?? 0) > 0 ||
+  'ontouchstart' in window;
+if (touchCapable) document.documentElement.classList.add('touch-ui');
+
+const TOUCH_KEY_MAP: Record<string, string> = {
+  left: 'KeyA',
+  right: 'KeyD',
+  down: 'KeyS',
+  jump: 'KeyW',
+};
+
+hudRoot.querySelectorAll<HTMLElement>('[data-touch]').forEach((button) => {
+  const code = TOUCH_KEY_MAP[button.dataset.touch ?? ''];
+  if (!code) return;
+  let activePointer: number | null = null;
+  const press = (event: PointerEvent): void => {
+    event.preventDefault();
+    activePointer = event.pointerId;
+    try {
+      button.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture can fail when the browser has already released it.
+    }
+    input.setVirtualKey(code, true);
+    button.classList.add('is-down');
+  };
+  const release = (event: PointerEvent): void => {
+    if (activePointer !== null && event.pointerId !== activePointer) return;
+    activePointer = null;
+    input.setVirtualKey(code, false);
+    button.classList.remove('is-down');
+  };
+  button.addEventListener('pointerdown', press);
+  button.addEventListener('pointerup', release);
+  button.addEventListener('pointercancel', release);
+  button.addEventListener('lostpointercapture', release);
+  button.addEventListener('contextmenu', (event) => event.preventDefault());
+});
+
 if (import.meta.env.DEV) {
   // Development-only handle for automated playtesting. Not present in production builds.
   (window as typeof window & { __stickman?: Game }).__stickman = game;

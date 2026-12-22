@@ -17,6 +17,7 @@ export class Input {
   jumpHeld = false;
   private jumpQueued = false;
   private readonly keys = new Set<string>();
+  private readonly virtualKeys = new Set<string>();
 
   constructor(private readonly onAction: (action: GameAction) => void) {}
 
@@ -38,9 +39,31 @@ export class Input {
     this.jumpQueued = false;
   }
 
+  /** Presses or releases an on-screen touch control, using the same codes as the keyboard. */
+  setVirtualKey(code: string, down: boolean): void {
+    const had = this.virtualKeys.has(code);
+    if (down) {
+      if (had) return;
+      this.virtualKeys.add(code);
+      if (JUMP_KEYS.has(code)) this.jumpQueued = true;
+    } else {
+      if (!had) return;
+      this.virtualKeys.delete(code);
+    }
+    this.syncFromKeys();
+  }
+
+  /** Releases every held touch control (used when pausing or leaving a stage). */
+  clearVirtual(): void {
+    if (this.virtualKeys.size === 0) return;
+    this.virtualKeys.clear();
+    this.syncFromKeys();
+  }
+
   /** Clears every held key. Used when switching screens or losing focus. */
   reset(): void {
     this.keys.clear();
+    this.virtualKeys.clear();
     this.left = false;
     this.right = false;
     this.down = false;
@@ -89,11 +112,13 @@ export class Input {
     let right = false;
     let down = false;
     let jumpHeld = false;
-    for (const code of this.keys) {
-      if (LEFT_KEYS.has(code)) left = true;
-      if (RIGHT_KEYS.has(code)) right = true;
-      if (DOWN_KEYS.has(code)) down = true;
-      if (JUMP_KEYS.has(code)) jumpHeld = true;
+    for (const codes of [this.keys, this.virtualKeys]) {
+      for (const code of codes) {
+        if (LEFT_KEYS.has(code)) left = true;
+        if (RIGHT_KEYS.has(code)) right = true;
+        if (DOWN_KEYS.has(code)) down = true;
+        if (JUMP_KEYS.has(code)) jumpHeld = true;
+      }
     }
     this.left = left;
     this.right = right;
