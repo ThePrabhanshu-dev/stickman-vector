@@ -1,0 +1,17 @@
+{
+  "name": "stickman-vector",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A minimalist 60 FPS precision parkour platformer built with Vite, TypeScript and HTML5 Canvas.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vite": "^7.2.4"
+  }
+}

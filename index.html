@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#dfe7ef" />
+    <meta
+      name="description"
+      content="Stickman Vector — a minimalist 60 FPS precision parkour platformer. Run, slide, wall-jump and bounce through 7 hand-crafted stages."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Stickman Vector</title>
+  </head>
+  <body>
+    <div id="app">
+      <main class="game-frame" id="game-frame" aria-label="Stickman Vector game">
+        <canvas id="game" width="1280" height="720" aria-label="Game canvas"></canvas>
+        <div id="ui" class="ui-layer"></div>
+      </main>
+      <p class="sr-only">
+        Stickman Vector is a keyboard platformer. Use A and D or the arrow keys to run, W, Up or
+        Space to jump, and S or Down to slide. R restarts, P or Escape pauses, and M mutes sound.
+      </p>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
