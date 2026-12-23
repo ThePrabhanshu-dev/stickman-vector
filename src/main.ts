@@ -8,6 +8,7 @@ import { LEVEL_COUNT } from './levels/levels';
 const frameEl = document.getElementById('game-frame');
 const canvasEl = document.getElementById('game');
 const hudRoot = document.getElementById('ui');
+const loaderEl = document.getElementById('loading-screen');
 
 if (!(frameEl instanceof HTMLElement) || !(canvasEl instanceof HTMLCanvasElement) || !hudRoot) {
   throw new Error('Stickman Vector could not find its canvas or HUD elements.');
@@ -102,6 +103,31 @@ const unlockAudio = (): void => sound.unlock();
 window.addEventListener('pointerdown', unlockAudio, { passive: true });
 window.addEventListener('keydown', unlockAudio);
 
+/* ----------------------------- Loading screen ----------------------------- */
+
+// Keep the loading screen up briefly even on fast loads so it does not flash.
+const MIN_LOADING_MS = 600;
+let loaderDismissed = false;
+
+function dismissLoadingScreen(): void {
+  if (loaderDismissed || !loaderEl) return;
+  loaderDismissed = true;
+  const loader = loaderEl;
+  const wait = Math.max(0, MIN_LOADING_MS - performance.now());
+  window.setTimeout(() => {
+    loader.classList.add('is-hidden');
+    loader.setAttribute('aria-hidden', 'true');
+    let removed = false;
+    const remove = (): void => {
+      if (removed) return;
+      removed = true;
+      loader.remove();
+    };
+    loader.addEventListener('transitionend', remove, { once: true });
+    window.setTimeout(remove, 700);
+  }, wait);
+}
+
 /* ----------------------------- Fixed-timestep loop ----------------------------- */
 
 const MAX_FRAME_DELTA = 0.1; // Clamp long frames (tab switches, breakpoints) to 100 ms.
@@ -109,6 +135,7 @@ const MAX_STEPS_PER_FRAME = 6;
 
 let lastTime = performance.now();
 let accumulator = 0;
+let firstFramePending = true;
 
 function tick(now: number): void {
   const frameDelta = Math.min(Math.max((now - lastTime) / 1000, 0), MAX_FRAME_DELTA);
@@ -124,6 +151,10 @@ function tick(now: number): void {
   if (steps === MAX_STEPS_PER_FRAME) accumulator = 0;
 
   game.render();
+  if (firstFramePending) {
+    firstFramePending = false;
+    dismissLoadingScreen();
+  }
   requestAnimationFrame(tick);
 }
 
