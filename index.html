@@ -10,7 +10,161 @@
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Stickman Vector</title>
-    <script type="module" crossorigin src="./assets/index-87JKQLWI.js"></script>
+    <style>
+      /* Loading screen styles are inline so they apply before the main CSS loads. */
+      html,
+      body {
+        margin: 0;
+        background: #0a101c;
+      }
+
+      .loading-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(ellipse 70% 55% at 50% 42%, rgba(6, 182, 212, 0.16), transparent 62%),
+          linear-gradient(160deg, #0a1322 0%, #111c30 55%, #0a101c 100%);
+        color: #f1f5f9;
+        opacity: 1;
+        transition: opacity 0.45s ease, visibility 0.45s ease;
+      }
+
+      .loading-screen.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .loading-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        text-align: center;
+      }
+
+      .loading-mark {
+        width: 84px;
+        height: 84px;
+        fill: none;
+        stroke: #e2e8f0;
+        stroke-width: 6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 0 14px rgba(6, 182, 212, 0.35));
+        animation: loading-bob 1.6s ease-in-out infinite;
+      }
+
+      .loading-mark circle {
+        fill: #67e8f9;
+        stroke: none;
+      }
+
+      .loading-title {
+        font-family: 'Arial Black', 'Segoe UI', Impact, 'Helvetica Neue', Arial, sans-serif;
+        font-size: clamp(28px, 6vw, 52px);
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        line-height: 0.95;
+        white-space: nowrap;
+      }
+
+      .loading-vector {
+        background: linear-gradient(115deg, #22d3ee 0%, #06b6d4 45%, #34d399 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .loading-bar {
+        position: relative;
+        width: min(260px, 60vw);
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.18);
+        overflow: hidden;
+      }
+
+      .loading-bar span {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 34%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #06b6d4, #10b981);
+        box-shadow: 0 0 14px rgba(6, 182, 212, 0.7);
+        animation: loading-slide 1.15s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+      }
+
+      .loading-label {
+        font-family: 'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: #94a3b8;
+      }
+
+      .loading-label::after {
+        content: '...';
+        display: inline-block;
+        width: 0;
+        overflow: hidden;
+        vertical-align: bottom;
+        animation: loading-dots 1.4s steps(4, end) infinite;
+      }
+
+      @keyframes loading-slide {
+        0% {
+          transform: translateX(-110%);
+        }
+        100% {
+          transform: translateX(310%);
+        }
+      }
+
+      @keyframes loading-dots {
+        to {
+          width: 1.1em;
+        }
+      }
+
+      @keyframes loading-bob {
+        0%,
+        100% {
+          transform: translateY(-3px);
+        }
+        50% {
+          transform: translateY(3px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .loading-screen {
+          transition: none;
+        }
+
+        .loading-mark,
+        .loading-bar span,
+        .loading-label::after {
+          animation: none;
+        }
+
+        .loading-bar span {
+          width: 100%;
+        }
+
+        .loading-label::after {
+          width: 1.1em;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-BiGekt6h.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BN3YFRzo.css">
   </head>
   <body>
@@ -29,6 +183,26 @@
         <div class="rotate-phone" aria-hidden="true"></div>
         <strong>Rotate your phone</strong>
         <span>Turn your phone sideways to play Stickman Vector.</span>
+      </div>
+    </div>
+    <div
+      class="loading-screen"
+      id="loading-screen"
+      role="status"
+      aria-label="Loading Stickman Vector"
+    >
+      <div class="loading-card">
+        <svg class="loading-mark" viewBox="0 0 96 96" aria-hidden="true">
+          <circle cx="58" cy="14" r="9" />
+          <path d="M52 25 L40 48" />
+          <path d="M50 31 L66 38 L79 29" />
+          <path d="M48 33 L31 40 L19 50" />
+          <path d="M40 48 L58 58 L67 79" />
+          <path d="M40 48 L27 61 L30 83" />
+        </svg>
+        <div class="loading-title">STICKMAN <span class="loading-vector">VECTOR</span></div>
+        <div class="loading-bar" aria-hidden="true"><span></span></div>
+        <div class="loading-label">Loading</div>
       </div>
     </div>
   </body>
