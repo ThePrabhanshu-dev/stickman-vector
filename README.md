@@ -8,7 +8,7 @@ Built with **Vite + TypeScript + HTML5 Canvas** and zero runtime dependencies. A
 effects are synthesized live with the Web Audio API, and the stickman is drawn
 procedurally with articulated limbs — no sprite sheets, no image or audio assets.
 
-**Live site (after the first deploy):** <https://theprabhanshu-dev.github.io/stickman-vector/>
+**Live site:** <https://theprabhanshu-dev.github.io/stickman-vector/>
 
 ---
 
@@ -95,7 +95,7 @@ scrolls with the player.
 
 ## Local development
 
-Requirements: **Node.js 20.19+ or 22.12+** (Node 22 is used in CI) and npm.
+Requirements: **Node.js 20.19+ or 22.12+** and npm.
 
 ```bash
 npm install
@@ -119,18 +119,20 @@ domain root and under the GitHub Pages project path `/stickman-vector/`.
 
 ## Deploying to GitHub Pages
 
-A workflow is included at [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
-On every push to `main` (or a manual **Run workflow** in the Actions tab) it:
+The site is published from the **`gh-pages`** branch. That branch holds only the built static
+files (`index.html`, `assets/`, `favicon.svg` and `.nojekyll`), not the source. The `main`
+branch holds the source. There is no GitHub Actions workflow; each deploy is a manual build
+pushed to `gh-pages`.
 
-1. installs dependencies with `npm ci`,
-2. builds the static site with `npm run build`,
-3. uploads `dist/` as a Pages artifact,
-4. deploys it with the official GitHub Pages action.
+GitHub Pages is configured for this repository as:
 
-One-time setup:
+- **Build and deployment → Source:** **Deploy from a branch**
+- **Branch:** `gh-pages`, folder **`/`** (root)
 
-1. Create a new repository named **`stickman-vector`** under `ThePrabhanshu-dev` (public).
-2. Push this project to its `main` branch:
+### One-time setup
+
+1. Create a public repository named **`stickman-vector`** under `ThePrabhanshu-dev`.
+2. Push the source to its `main` branch:
 
    ```bash
    git init -b main
@@ -140,14 +142,51 @@ One-time setup:
    git push -u origin main
    ```
 
-3. In the repository, open **Settings → Pages** and set **Build and deployment → Source**
-   to **GitHub Actions**.
-4. Open the **Actions** tab and wait for “Deploy to GitHub Pages” to finish. If it does not
-   start automatically, run the workflow manually.
-5. Play at **<https://theprabhanshu-dev.github.io/stickman-vector/>**.
+3. Publish the first build to a new `gh-pages` branch with the steps below.
+4. In the repository, open **Settings → Pages** and set **Build and deployment → Source** to
+   **Deploy from a branch**, branch **`gh-pages`**, folder **`/`**.
 
-No `gh-pages` branch or manual build commit is needed. Local builds are relative, so
-`npm run preview` also works without extra configuration.
+### Publishing an update
+
+1. From `main`, build the site:
+
+   ```bash
+   npm install
+   npm run build      # writes dist/
+   npm run preview    # optional: check dist/ at http://localhost:4173/
+   ```
+
+2. Copy `dist/` into a temporary worktree of the `gh-pages` branch:
+
+   ```bash
+   git fetch origin
+   git worktree add ../stickman-vector-pages gh-pages
+   rm -rf ../stickman-vector-pages/assets
+   cp -r dist/. ../stickman-vector-pages/
+   touch ../stickman-vector-pages/.nojekyll
+   ```
+
+   On the very first deploy the `gh-pages` branch does not exist yet. Create an empty
+   orphan branch first (`git worktree add --orphan -b gh-pages ../stickman-vector-pages`),
+   then run the copy commands.
+
+3. Commit the build and push it:
+
+   ```bash
+   cd ../stickman-vector-pages
+   git add -A
+   git commit -m "deploy: update GitHub Pages build"
+   git push origin gh-pages
+   cd ../stickman-vector
+   git worktree remove ../stickman-vector-pages
+   ```
+
+4. Wait for the Pages build to finish (usually about a minute). Check the status with
+   `gh api repos/ThePrabhanshu-dev/stickman-vector/pages` and open
+   **<https://theprabhanshu-dev.github.io/stickman-vector/>**.
+
+Local builds use relative asset paths (`base: './'`), so `npm run preview` works without
+extra configuration, and `dist/` is ignored by git so it never lands in `main` by accident.
 
 ## Persistence
 
@@ -166,7 +205,6 @@ in-memory progress. Clearing site data resets progress.
 
 ```text
 stickman-vector/
-├─ .github/workflows/deploy.yml   # Build + deploy dist/ to GitHub Pages on push to main
 ├─ index.html                     # Canvas + HUD mount point
 ├─ public/favicon.svg             # Vector favicon
 ├─ src/
